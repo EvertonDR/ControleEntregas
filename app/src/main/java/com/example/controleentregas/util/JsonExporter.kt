@@ -19,13 +19,13 @@ object JsonExporter {
 
     private val jsonConfig = Json { 
         prettyPrint = true
-        ignoreUnknownKeys = true // Importante para compatibilidade futura
+        ignoreUnknownKeys = true
+        coerceInputValues = true // Ajuda se houver divergência de versões
     }
 
     fun export(context: Context, backupData: BackupData, nomeArquivo: String) {
         try {
             val jsonString = jsonConfig.encodeToString(backupData)
-            
             val fos: FileOutputStream
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val resolver = context.contentResolver
@@ -40,13 +40,11 @@ object JsonExporter {
                 val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "$nomeArquivo.json")
                 fos = FileOutputStream(file)
             }
-
             fos.write(jsonString.toByteArray())
             fos.close()
-            Toast.makeText(context, "JSON salvo em Downloads!", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Backup salvo com sucesso!", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(context, "Erro ao salvar JSON: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Erro ao salvar backup: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -55,9 +53,10 @@ object JsonExporter {
             val inputStream = context.contentResolver.openInputStream(uri)
             val reader = BufferedReader(InputStreamReader(inputStream))
             val jsonString = reader.use { it.readText() }
-            jsonConfig.decodeFromString<BackupData>(jsonString)
+            val data = jsonConfig.decodeFromString<BackupData>(jsonString)
+            data
         } catch (e: Exception) {
-            e.printStackTrace()
+            Toast.makeText(context, "Arquivo inválido ou corrompido", Toast.LENGTH_LONG).show()
             null
         }
     }
