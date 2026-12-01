@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -50,7 +51,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ControleEntregasTheme {
-                MainApp(onPermissionsRequested = { /* Permissões tratadas pelo sistema moderno */ })
+                MainApp(onPermissionsRequested = {})
             }
         }
     }
@@ -67,16 +68,19 @@ fun MainApp(
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
     
+    val context = LocalContext.current
     val showFab = currentRoute == Screen.EmAberto.route
     var isExpanded by remember { mutableStateOf(false) }
     var showGlobalDatePicker by remember { mutableStateOf(false) }
 
-    // Lançador para escolher o arquivo JSON
-    val context = LocalContext.current
+    // Lançador universal de arquivos (*/*) para evitar bloqueios do Android
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
         onResult = { uri ->
-            uri?.let { viewModel.importarBackup(context, it) }
+            uri?.let { 
+                viewModel.importarBackup(context, it)
+                Toast.makeText(context, "Restauração concluída!", Toast.LENGTH_SHORT).show()
+            }
         }
     )
 
@@ -141,7 +145,7 @@ fun MainApp(
             composable(Screen.EmAberto.route) { 
                 MainScreen(
                     onBackupClick = { viewModel.exportarBackupTotal(context) },
-                    onImportClick = { importLauncher.launch(arrayOf("application/json")) },
+                    onImportClick = { importLauncher.launch(arrayOf("*/*")) },
                     viewModel = viewModel
                 ) 
             }
@@ -165,10 +169,11 @@ fun MainApp(
                     showGlobalDatePicker = false
                     val cal = Calendar.getInstance()
                     val dpd = android.app.DatePickerDialog(
-                        navController.context,
+                        context,
                         { _, y, m, d ->
                             cal.set(y, m, d)
-                            when (currentRoute) {
+                            val targetRoute = navController.currentBackStackEntry?.destination?.route
+                            when (targetRoute) {
                                 Screen.EmAberto.route -> viewModel.setFiltroData(cal.time)
                                 Screen.Realizadas.route -> viewModel.setFiltroDataRealizadas(cal.time)
                                 Screen.Pagas.route -> viewModel.setFiltroDataPagas(cal.time)
@@ -181,7 +186,8 @@ fun MainApp(
             },
             dismissButton = {
                 TextButton(onClick = {
-                    when (currentRoute) {
+                    val targetRoute = navController.currentBackStackEntry?.destination?.route
+                    when (targetRoute) {
                         Screen.EmAberto.route -> viewModel.setFiltroData(null)
                         Screen.Realizadas.route -> viewModel.setFiltroDataRealizadas(null)
                         Screen.Pagas.route -> viewModel.setFiltroDataPagas(null)
