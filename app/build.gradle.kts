@@ -2,17 +2,17 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
-    id("kotlin-kapt")
 }
 
 android {
-    namespace = "com.example.controleentregas"
+    namespace = "br.com.erdelivery.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.controleentregas"
+        applicationId = "br.com.erdelivery.app"
         minSdk = 21
         targetSdk = 36
         versionCode = 1
@@ -51,14 +51,14 @@ room {
 
 dependencies {
     // ROOM
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
-    kapt("androidx.room:room-compiler:2.6.1")
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     // CORE
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     // COMPOSE
     implementation(libs.androidx.activity.compose)
@@ -67,10 +67,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation("androidx.compose.material:material-icons-extended:1.6.7")
+    implementation(libs.androidx.compose.material.icons.extended)
 
     // NAVIGATION
-    implementation("androidx.navigation:navigation-compose:2.7.7")
+    implementation(libs.androidx.navigation.compose)
 
     // SERIALIZATION
     implementation(libs.kotlinx.serialization.json)
